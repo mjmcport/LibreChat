@@ -635,7 +635,7 @@ module.exports = {
           await removeGroupIdsFromProject(projectId, [filter._id]);
         }
 
-        updateOps.$pull = { projectIds: { $in: data.removeProjectIds } };
+        updateOps.$pullAll = { projectIds: data.removeProjectIds };
         delete data.removeProjectIds;
       }
 
