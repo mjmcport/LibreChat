@@ -22,7 +22,7 @@ export const supportsTransactions = async (
     } catch (transactionError: unknown) {
       try {
         await session.abortTransaction();
-      } catch {
+      } catch (transactionError) {
         /** best-effort abort */
         logger.error(`[supportsTransactions] Error aborting transaction:`, transactionError);
       }

@@ -790,11 +790,11 @@ const bulkUpdateResourcePermissions = async ({
     if (shouldEndSession && supportsTransactions) {
       try {
         await localSession.abortTransaction();
-      } catch {
+      } catch (transactionError) {
         /** best-effort abort; may fail if commit already succeeded */
         logger.error(
           `[PermissionService.bulkUpdateResourcePermissions] Error aborting transaction:`,
-          error,
+          transactionError,
         );
       }
     }
