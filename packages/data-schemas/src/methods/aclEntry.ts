@@ -300,24 +300,24 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
           : principalId;
     }
 
-    const update: Record<string, unknown> = {};
+    const sessionOpts = session ? { session } : {};
+    const existing = await AclEntry.findOne(query, null, sessionOpts).lean();
+    let currentBits = existing?.permBits ?? 0;
 
     if (addBits) {
-      update.$bit = { permBits: { or: addBits } };
+      currentBits = currentBits | addBits;
     }
 
     if (removeBits) {
-      if (!update.$bit) update.$bit = {};
-      const bitUpdate = update.$bit as Record<string, unknown>;
-      bitUpdate.permBits = { ...(bitUpdate.permBits as Record<string, unknown>), and: ~removeBits };
+      currentBits = currentBits & ~removeBits;
     }
 
     const options = {
       new: true,
-      ...(session ? { session } : {}),
+      ...sessionOpts,
     };
 
-    return await AclEntry.findOneAndUpdate(query, update, options);
+    return await AclEntry.findOneAndUpdate(query, { $set: { permBits: currentBits } }, options);
   }
 
   /**
