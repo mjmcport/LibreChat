@@ -87,20 +87,25 @@ export async function getMCPInstructionsForServers(
  *
  * @param {Object} params
  * @param {string} [params.sharedRunContext] - Run-level context shared by all agents (file context, RAG, memory)
+ * @param {string} [params.skillsInstructions] - Resolved skills context for this run
  * @param {string} [params.baseInstructions] - Agent's base instructions
  * @param {string} [params.mcpInstructions] - Agent's MCP server instructions
  * @returns {string | undefined} Combined instructions, or undefined if empty
  */
 export function buildAgentInstructions({
   sharedRunContext,
+  skillsInstructions,
   baseInstructions,
   mcpInstructions,
 }: {
   sharedRunContext?: string;
+  skillsInstructions?: string;
   baseInstructions?: string;
   mcpInstructions?: string;
 }): string | undefined {
-  const parts = [sharedRunContext, baseInstructions, mcpInstructions].filter(Boolean);
+  const parts = [sharedRunContext, skillsInstructions, baseInstructions, mcpInstructions].filter(
+    Boolean,
+  );
   const combined = parts.join('\n\n').trim();
   return combined || undefined;
 }

@@ -29,8 +29,10 @@ const { createRunBody } = require('~/server/services/createRunBody');
 const { getTransactions } = require('~/models/Transaction');
 const { checkBalance } = require('~/models/balanceMethods');
 const { getConvo } = require('~/models/Conversation');
+const { updateUser } = require('~/models');
 const getLogStores = require('~/cache/getLogStores');
 const { getOpenAIClient } = require('./helpers');
+const { resolveConversationSkills } = require('~/server/services/Skills/resolution');
 
 /**
  * @route POST /
@@ -59,6 +61,8 @@ const chatV2 = async (req, res) => {
     conversationId: convoId,
     parentMessageId: _parentId = Constants.NO_PARENT,
     clientTimestamp,
+    activeSkillIds: requestActiveSkillIds,
+    persistSkillSelection = false,
   } = req.body;
 
   /** @type {OpenAI} */
@@ -143,7 +147,7 @@ const chatV2 = async (req, res) => {
       // TODO: make promptBuffer a config option; buffer for titles, needs buffer for system instructions
       const promptBuffer = parentMessageId === Constants.NO_PARENT && !_thread_id ? 200 : 0;
       // 5 is added for labels
-      let promptTokens = (await countTokens(text + (promptPrefix ?? ''))) + 5;
+      let promptTokens = (await countTokens(text + (effectivePromptPrefix ?? ''))) + 5;
       promptTokens += totalPreviousTokens + promptBuffer;
       // Count tokens up to the current context window
       promptTokens = Math.min(promptTokens, getModelMaxTokens(model));
@@ -186,11 +190,32 @@ const chatV2 = async (req, res) => {
       },
     };
 
+    skillsResolution = await resolveConversationSkills({
+      req,
+      conversationId,
+      model,
+      requestActiveSkillIds,
+    });
+
+    if (skillsResolution.error) {
+      throw new Error(skillsResolution.error);
+    }
+
+    effectivePromptPrefix = [promptPrefix, skillsResolution.instructions].filter(Boolean).join('\n\n');
+
+    if (persistSkillSelection && Array.isArray(requestActiveSkillIds)) {
+      await updateUser(req.user.id, {
+        skillPreferences: {
+          activeSkillIds: requestActiveSkillIds,
+        },
+      });
+    }
+
     /** @type {CreateRunBody | undefined} */
     const body = createRunBody({
       assistant_id,
       model,
-      promptPrefix,
+      promptPrefix: effectivePromptPrefix,
       instructions,
       endpointOption,
       clientTimestamp,
@@ -294,9 +319,12 @@ const chatV2 = async (req, res) => {
       conversation = {
         conversationId,
         endpoint,
-        promptPrefix: promptPrefix,
+        promptPrefix: effectivePromptPrefix,
         instructions: instructions,
         assistant_id,
+        activeSkillIds: skillsResolution.activeSkillIds,
+        activeSkillVersionIds: skillsResolution.activeSkillVersionIds,
+        skillResolutionMeta: skillsResolution.resolutionMeta,
         // model,
       };
 
@@ -487,3 +515,11 @@ const chatV2 = async (req, res) => {
 };
 
 module.exports = chatV2;
+  let skillsResolution = {
+    instructions: '',
+    activeSkillVersionIds: [],
+    activeSkillIds: [],
+    resolutionMeta: {},
+  };
+
+  let effectivePromptPrefix = promptPrefix;
