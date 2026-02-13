@@ -1,5 +1,6 @@
 const { logger } = require('@librechat/data-schemas');
 const { Skill, SkillVersion } = require('~/db/models');
+const mongoose = require('mongoose');
 
 const getSkills = async (filter = {}, projection = null) => {
   try {
@@ -15,6 +16,18 @@ const getSkillById = async (filter = {}, projection = null) => {
     return await Skill.findOne(filter, projection).lean();
   } catch (error) {
     logger.error('[getSkillById] Error fetching skill', error);
+    throw error;
+  }
+};
+
+const getSkillByIdentifier = async (identifier, projection = null) => {
+  try {
+    const query = mongoose.Types.ObjectId.isValid(identifier)
+      ? { $or: [{ _id: identifier }, { skillId: identifier }] }
+      : { skillId: identifier };
+    return await Skill.findOne(query, projection).lean();
+  } catch (error) {
+    logger.error('[getSkillByIdentifier] Error fetching skill', error);
     throw error;
   }
 };
@@ -62,11 +75,42 @@ const getSkillVersionByDigest = async ({ skillId, digest }) => {
   }
 };
 
+const getSkillVersionById = async ({ versionId }, projection = null) => {
+  try {
+    return await SkillVersion.findById(versionId, projection).lean();
+  } catch (error) {
+    logger.error('[getSkillVersionById] Error fetching version by ID', error);
+    throw error;
+  }
+};
+
+const getSkillVersions = async ({ skillId }, projection = null) => {
+  try {
+    return await SkillVersion.find({ skillId }, projection).sort({ createdAt: -1 }).lean();
+  } catch (error) {
+    logger.error('[getSkillVersions] Error fetching versions', error);
+    throw error;
+  }
+};
+
+const updateSkillVersion = async ({ filter, update }) => {
+  try {
+    return await SkillVersion.findOneAndUpdate(filter, { $set: update }, { new: true }).lean();
+  } catch (error) {
+    logger.error('[updateSkillVersion] Error updating version', error);
+    throw error;
+  }
+};
+
 module.exports = {
   getSkills,
   getSkillById,
+  getSkillByIdentifier,
   upsertSkill,
   updateSkill,
   createSkillVersion,
   getSkillVersionByDigest,
+  getSkillVersionById,
+  getSkillVersions,
+  updateSkillVersion,
 };

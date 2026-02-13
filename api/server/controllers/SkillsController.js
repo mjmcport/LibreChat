@@ -44,8 +44,16 @@ async function listSyncRuns(req, res) {
   }
 }
 
+async function forkSkill(req, res) {
+  return res.status(501).json({
+    error: 'Skill forking endpoint is not implemented yet.',
+    skill: req.params?.id,
+  });
+}
+
 module.exports = {
   listSkills,
   syncSkills,
   listSyncRuns,
+  forkSkill,
 };
