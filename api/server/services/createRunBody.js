@@ -29,6 +29,7 @@ function getTimeStr(clientTimestamp) {
  * @param {string} options.assistant_id - The assistant ID.
  * @param {string} options.model - The model name.
  * @param {string} [options.promptPrefix] - The prompt prefix to include.
+ * @param {string} [options.skillsInstructions] - Resolved active skill instructions.
  * @param {string} [options.instructions] - The instructions to include.
  * @param {Object} [options.endpointOption={}] - The endpoint options.
  * @param {string} [options.clientTimestamp] - Client timestamp in ISO format.
@@ -39,6 +40,7 @@ const createRunBody = ({
   assistant_id,
   model,
   promptPrefix,
+  skillsInstructions,
   instructions,
   endpointOption = {},
   clientTimestamp,
@@ -58,6 +60,10 @@ const createRunBody = ({
 
   if (promptPrefix) {
     systemInstructions += promptPrefix;
+  }
+
+  if (skillsInstructions) {
+    systemInstructions += `${systemInstructions ? '\n\n' : ''}${skillsInstructions}`;
   }
 
   if (typeof endpointOption?.artifactsPrompt === 'string' && endpointOption.artifactsPrompt) {

@@ -8,6 +8,8 @@ const {
   syncSkills,
   listSyncRuns,
   forkSkill,
+  getSkillPreferences,
+  updateSkillPreferences,
 } = require('~/server/controllers/SkillsController');
 const {
   listReviewQueue,
@@ -43,6 +45,8 @@ router.use(requireJwtAuth);
 router.use(checkSkillsAccess);
 
 router.get('/', listSkills);
+router.get('/preferences', getSkillPreferences);
+router.put('/preferences', updateSkillPreferences);
 
 router.post('/sync', checkAdmin, syncSkills);
 router.get('/sync/runs', checkAdmin, listSyncRuns);

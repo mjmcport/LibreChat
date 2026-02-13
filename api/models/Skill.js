@@ -11,6 +11,32 @@ const getSkills = async (filter = {}, projection = null) => {
   }
 };
 
+const getPublishedSkills = async ({
+  scopes = ['org', 'global'],
+  ownerId,
+  includeArchived = false,
+} = {}) => {
+  try {
+    /** @type {Record<string, unknown>} */
+    const filter = {
+      scope: { $in: scopes },
+    };
+
+    if (!includeArchived) {
+      filter.state = { $in: ['published', 'approved'] };
+    }
+
+    if (ownerId) {
+      filter.ownerId = ownerId;
+    }
+
+    return await Skill.find(filter).sort({ updatedAt: -1 }).lean();
+  } catch (error) {
+    logger.error('[getPublishedSkills] Error fetching published skills', error);
+    throw error;
+  }
+};
+
 const getSkillById = async (filter = {}, projection = null) => {
   try {
     return await Skill.findOne(filter, projection).lean();
@@ -93,6 +119,15 @@ const getSkillVersions = async ({ skillId }, projection = null) => {
   }
 };
 
+const getSkillVersionsByIds = async ({ versionIds }, projection = null) => {
+  try {
+    return await SkillVersion.find({ _id: { $in: versionIds } }, projection).lean();
+  } catch (error) {
+    logger.error('[getSkillVersionsByIds] Error fetching versions by IDs', error);
+    throw error;
+  }
+};
+
 const updateSkillVersion = async ({ filter, update }) => {
   try {
     return await SkillVersion.findOneAndUpdate(filter, { $set: update }, { new: true }).lean();
@@ -104,6 +139,7 @@ const updateSkillVersion = async ({ filter, update }) => {
 
 module.exports = {
   getSkills,
+  getPublishedSkills,
   getSkillById,
   getSkillByIdentifier,
   upsertSkill,
@@ -112,5 +148,6 @@ module.exports = {
   getSkillVersionByDigest,
   getSkillVersionById,
   getSkillVersions,
+  getSkillVersionsByIds,
   updateSkillVersion,
 };

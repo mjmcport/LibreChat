@@ -51,6 +51,9 @@ export interface IConversation extends Document {
   web_search?: boolean;
   disableStreaming?: boolean;
   fileTokenLimit?: number;
+  activeSkillIds?: string[];
+  activeSkillVersionIds?: string[];
+  skillResolutionMeta?: Record<string, unknown>;
   // Additional fields
   files?: string[];
   expiredAt?: Date;

@@ -152,6 +152,15 @@ const userSchema = new Schema<IUser>(
       ],
       default: [],
     },
+    skillPreferences: {
+      type: {
+        activeSkillIds: {
+          type: [String],
+          default: [],
+        },
+      },
+      default: {},
+    },
     /** Field for external source identification (for consistency with TPrincipal schema) */
     idOnTheSource: {
       type: String,

@@ -1,6 +1,7 @@
 const { logger } = require('@librechat/data-schemas');
 const { getAppConfig } = require('~/server/services/Config/app');
 const { getSkills } = require('~/models/Skill');
+const { getUserById, updateUser } = require('~/models');
 const { syncSkillsFromConfig, getSyncCandidates } = require('~/server/services/Skills/sync');
 const { getSyncAudit } = require('~/server/services/Skills/audit');
 
@@ -51,9 +52,46 @@ async function forkSkill(req, res) {
   });
 }
 
+async function getSkillPreferences(req, res) {
+  try {
+    const user = await getUserById(req.user.id, 'skillPreferences');
+    return res.status(200).json({
+      skillPreferences: user?.skillPreferences ?? { activeSkillIds: [] },
+    });
+  } catch (error) {
+    logger.error('[SkillsController.getSkillPreferences] Failed', error);
+    return res.status(500).json({ error: 'Failed to fetch skill preferences' });
+  }
+}
+
+async function updateSkillPreferences(req, res) {
+  try {
+    const activeSkillIds = Array.isArray(req.body?.activeSkillIds)
+      ? req.body.activeSkillIds.filter(Boolean)
+      : [];
+
+    await updateUser(req.user.id, {
+      skillPreferences: {
+        activeSkillIds,
+      },
+    });
+
+    return res.status(200).json({
+      skillPreferences: {
+        activeSkillIds,
+      },
+    });
+  } catch (error) {
+    logger.error('[SkillsController.updateSkillPreferences] Failed', error);
+    return res.status(500).json({ error: 'Failed to update skill preferences' });
+  }
+}
+
 module.exports = {
   listSkills,
   syncSkills,
   listSyncRuns,
   forkSkill,
+  getSkillPreferences,
+  updateSkillPreferences,
 };

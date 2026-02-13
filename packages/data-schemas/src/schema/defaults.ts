@@ -157,4 +157,19 @@ export const conversationPreset = {
   verbosity: {
     type: String,
   },
+  /** Skills: resolved selected skill IDs for this conversation */
+  activeSkillIds: {
+    type: [{ type: String }],
+    default: undefined,
+  },
+  /** Skills: pinned immutable skill version IDs for this conversation */
+  activeSkillVersionIds: {
+    type: [{ type: String }],
+    default: undefined,
+  },
+  /** Skills resolution metadata (budget drops, findings, etc.) */
+  skillResolutionMeta: {
+    type: Schema.Types.Mixed,
+    default: undefined,
+  },
 };
