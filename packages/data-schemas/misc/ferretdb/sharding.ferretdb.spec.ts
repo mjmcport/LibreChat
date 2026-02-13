@@ -462,7 +462,9 @@ describeIfFerretDB('Sharding PoC', () => {
 
       console.log(`[Sharding] Routing overhead:`);
       console.log(`  Cold (cache miss + DB lookup + model registration): ${coldNs.toFixed(2)}ms`);
-      console.log(`  Warm cache hit (${iterations} iters): avg=${avg.toFixed(4)}ms, p95=${p95.toFixed(4)}ms`);
+      console.log(
+        `  Warm cache hit (${iterations} iters): avg=${avg.toFixed(4)}ms, p95=${p95.toFixed(4)}ms`,
+      );
 
       expect(avg).toBeLessThan(1);
     });

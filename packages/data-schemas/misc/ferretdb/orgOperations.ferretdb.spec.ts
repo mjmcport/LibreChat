@@ -457,8 +457,16 @@ describeIfFerretDB('Org Operations (Production)', () => {
         expect(dstUsers[i]._id.toString()).toBe(srcUsers[i]._id.toString());
       }
 
-      const srcMsgs = await srcConn.db!.collection('messages').find({}).sort({ messageId: 1 }).toArray();
-      const dstMsgs = await dstConn.db!.collection('messages').find({}).sort({ messageId: 1 }).toArray();
+      const srcMsgs = await srcConn
+        .db!.collection('messages')
+        .find({})
+        .sort({ messageId: 1 })
+        .toArray();
+      const dstMsgs = await dstConn
+        .db!.collection('messages')
+        .find({})
+        .sort({ messageId: 1 })
+        .toArray();
 
       expect(dstMsgs.length).toBe(srcMsgs.length);
       for (let i = 0; i < srcMsgs.length; i++) {
@@ -467,8 +475,16 @@ describeIfFerretDB('Org Operations (Production)', () => {
         expect(dstMsgs[i]._id.toString()).toBe(srcMsgs[i]._id.toString());
       }
 
-      const srcConvos = await srcConn.db!.collection('conversations').find({}).sort({ conversationId: 1 }).toArray();
-      const dstConvos = await dstConn.db!.collection('conversations').find({}).sort({ conversationId: 1 }).toArray();
+      const srcConvos = await srcConn
+        .db!.collection('conversations')
+        .find({})
+        .sort({ conversationId: 1 })
+        .toArray();
+      const dstConvos = await dstConn
+        .db!.collection('conversations')
+        .find({})
+        .sort({ conversationId: 1 })
+        .toArray();
 
       expect(dstConvos.length).toBe(srcConvos.length);
       for (let i = 0; i < srcConvos.length; i++) {
@@ -513,7 +529,9 @@ describeIfFerretDB('Org Operations (Production)', () => {
       const restoreMs = Date.now() - restoreStart;
 
       const totalDocs = Object.values(backup.collections).reduce((s, d) => s + d.length, 0);
-      console.log(`[Perf] Backup: ${backupMs}ms (${totalDocs} docs across ${Object.keys(backup.collections).length} collections)`);
+      console.log(
+        `[Perf] Backup: ${backupMs}ms (${totalDocs} docs across ${Object.keys(backup.collections).length} collections)`,
+      );
       console.log(`[Perf] Restore: ${restoreMs}ms`);
 
       expect(backupMs).toBeLessThan(5000);
@@ -555,7 +573,9 @@ describeIfFerretDB('Org Operations (Production)', () => {
       const afterIndexes = await models.User.collection.indexes();
 
       expect(afterIndexes.length).toBe(beforeIndexes.length);
-      console.log(`[Migration] Idempotent re-init: ${ms}ms (indexes unchanged: ${beforeIndexes.length})`);
+      console.log(
+        `[Migration] Idempotent re-init: ${ms}ms (indexes unchanged: ${beforeIndexes.length})`,
+      );
     }, 60_000);
 
     it('adds a new collection to all existing orgs', async () => {
@@ -572,8 +592,7 @@ describeIfFerretDB('Org Operations (Production)', () => {
 
       for (const orgId of migrationOrgs) {
         const conn = baseConn.useDb(`${DB_PREFIX}org_${orgId}`, { useCache: true });
-        const AuditLog =
-          conn.models['AuditLog'] || conn.model('AuditLog', newSchema);
+        const AuditLog = conn.models['AuditLog'] || conn.model('AuditLog', newSchema);
         await AuditLog.createCollection();
         await createIndexesWithRetry(AuditLog);
       }
@@ -587,7 +606,9 @@ describeIfFerretDB('Org Operations (Production)', () => {
         expect(indexes.length).toBeGreaterThanOrEqual(4);
       }
 
-      console.log(`[Migration] New collection 'auditlogs' added to ${migrationOrgs.length} orgs with 4+ indexes`);
+      console.log(
+        `[Migration] New collection 'auditlogs' added to ${migrationOrgs.length} orgs with 4+ indexes`,
+      );
     }, 60_000);
 
     it('adds a new index to an existing collection across all orgs', async () => {
@@ -605,13 +626,14 @@ describeIfFerretDB('Org Operations (Production)', () => {
         const conn = baseConn.useDb(`${DB_PREFIX}org_${orgId}`, { useCache: true });
         const indexes = await conn.db!.collection('users').indexes();
         const hasNewIdx = indexes.some(
-          (idx: Record<string, unknown>) =>
-            JSON.stringify(idx.key) === JSON.stringify(indexSpec),
+          (idx: Record<string, unknown>) => JSON.stringify(idx.key) === JSON.stringify(indexSpec),
         );
         expect(hasNewIdx).toBe(true);
       }
 
-      console.log(`[Migration] New compound index added to 'users' across ${migrationOrgs.length} orgs`);
+      console.log(
+        `[Migration] New compound index added to 'users' across ${migrationOrgs.length} orgs`,
+      );
     }, 60_000);
 
     it('runs migrateAllOrgs and reports progress', async () => {
@@ -649,7 +671,9 @@ describeIfFerretDB('Org Operations (Production)', () => {
         expect(user!.name).toBe(`User ${orgId}`);
       }
 
-      console.log(`[Migration] All existing user data preserved across ${migrationOrgs.length} orgs`);
+      console.log(
+        `[Migration] All existing user data preserved across ${migrationOrgs.length} orgs`,
+      );
     });
   });
 });

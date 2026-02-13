@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { ResourceType, PrincipalType, PermissionBits } from 'librechat-data-provider';
 import type * as t from '~/types';
-import { createAclEntryMethods } from './aclEntry';
+import { createAclEntryMethods } from '~/methods/aclEntry';
 import aclEntrySchema from '~/schema/aclEntry';
 
 /**
