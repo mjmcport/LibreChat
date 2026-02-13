@@ -60,6 +60,10 @@ export enum PermissionTypes {
    * Type for Remote Agent (API) Permissions
    */
   REMOTE_AGENTS = 'REMOTE_AGENTS',
+  /**
+   * Type for Skill Permissions
+   */
+  SKILLS = 'SKILLS',
 }
 
 /**
@@ -72,6 +76,9 @@ export enum Permissions {
   READ = 'READ',
   READ_AUTHOR = 'READ_AUTHOR',
   SHARE = 'SHARE',
+  PUBLISH = 'PUBLISH',
+  FORK = 'FORK',
+  REVIEW = 'REVIEW',
   /** Can disable if desired */
   OPT_OUT = 'OPT_OUT',
   VIEW_USERS = 'VIEW_USERS',
@@ -169,6 +176,17 @@ export const remoteAgentsPermissionsSchema = z.object({
 });
 export type TRemoteAgentsPermissions = z.infer<typeof remoteAgentsPermissionsSchema>;
 
+export const skillsPermissionsSchema = z.object({
+  [Permissions.USE]: z.boolean().default(true),
+  [Permissions.CREATE]: z.boolean().default(true),
+  [Permissions.SHARE]: z.boolean().default(false),
+  [Permissions.SHARE_PUBLIC]: z.boolean().default(false),
+  [Permissions.PUBLISH]: z.boolean().default(false),
+  [Permissions.FORK]: z.boolean().default(true),
+  [Permissions.REVIEW]: z.boolean().default(false),
+});
+export type TSkillsPermissions = z.infer<typeof skillsPermissionsSchema>;
+
 // Define a single permissions schema that holds all permission types.
 export const permissionsSchema = z.object({
   [PermissionTypes.PROMPTS]: promptPermissionsSchema,
@@ -185,4 +203,5 @@ export const permissionsSchema = z.object({
   [PermissionTypes.FILE_CITATIONS]: fileCitationsPermissionsSchema,
   [PermissionTypes.MCP_SERVERS]: mcpServersPermissionsSchema,
   [PermissionTypes.REMOTE_AGENTS]: remoteAgentsPermissionsSchema,
+  [PermissionTypes.SKILLS]: skillsPermissionsSchema,
 });

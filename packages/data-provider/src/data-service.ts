@@ -914,6 +914,12 @@ export function updateMarketplacePermissions(
   return request.put(endpoints.updateMarketplacePermissions(variables.roleName), variables.updates);
 }
 
+export function updateSkillsPermissions(
+  variables: m.UpdateSkillsPermVars,
+): Promise<m.UpdatePermResponse> {
+  return request.put(endpoints.updateSkillsPermissions(variables.roleName), variables.updates);
+}
+
 /* Tags */
 export function getConversationTags(): Promise<t.TConversationTagsResponse> {
   return request.get(endpoints.conversationTags());

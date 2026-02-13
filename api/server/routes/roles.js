@@ -10,6 +10,7 @@ const {
   marketplacePermissionsSchema,
   peoplePickerPermissionsSchema,
   remoteAgentsPermissionsSchema,
+  skillsPermissionsSchema,
 } = require('librechat-data-provider');
 const { checkAdmin, requireJwtAuth } = require('~/server/middleware');
 const { updateRoleByName, getRoleByName } = require('~/models/Role');
@@ -56,6 +57,11 @@ const permissionConfigs = {
     schema: remoteAgentsPermissionsSchema,
     permissionType: PermissionTypes.REMOTE_AGENTS,
     errorMessage: 'Invalid remote agents permissions.',
+  },
+  skills: {
+    schema: skillsPermissionsSchema,
+    permissionType: PermissionTypes.SKILLS,
+    errorMessage: 'Invalid skills permissions.',
   },
 };
 
@@ -171,5 +177,11 @@ router.put('/:roleName/marketplace', checkAdmin, createPermissionUpdateHandler('
  * Update remote agents (API) permissions for a specific role
  */
 router.put('/:roleName/remote-agents', checkAdmin, createPermissionUpdateHandler('remote-agents'));
+
+/**
+ * PUT /api/roles/:roleName/skills
+ * Update skills permissions for a specific role
+ */
+router.put('/:roleName/skills', checkAdmin, createPermissionUpdateHandler('skills'));
 
 module.exports = router;

@@ -604,6 +604,20 @@ const mcpServersSchema = z
 
 export type TMcpServersConfig = z.infer<typeof mcpServersSchema>;
 
+const skillsInterfaceSchema = z
+  .object({
+    use: z.boolean().optional(),
+    create: z.boolean().optional(),
+    share: z.boolean().optional(),
+    public: z.boolean().optional(),
+    publish: z.boolean().optional(),
+    fork: z.boolean().optional(),
+    review: z.boolean().optional(),
+  })
+  .optional();
+
+export type TSkillsInterfaceConfig = z.infer<typeof skillsInterfaceSchema>;
+
 export const interfaceSchema = z
   .object({
     privacyPolicy: z
@@ -671,6 +685,7 @@ export const interfaceSchema = z
         public: z.boolean().optional(),
       })
       .optional(),
+    skills: skillsInterfaceSchema,
   })
   .default({
     endpointsMenu: true,
@@ -717,6 +732,15 @@ export const interfaceSchema = z
       create: false,
       share: false,
       public: false,
+    },
+    skills: {
+      use: true,
+      create: true,
+      share: false,
+      public: false,
+      publish: false,
+      fork: true,
+      review: false,
     },
   });
 
@@ -812,6 +836,17 @@ export type TStartupConfig = {
     }
   >;
   mcpPlaceholder?: string;
+  skills?: {
+    enabled?: boolean;
+    limits?: {
+      maxActiveSkillsPerConversation?: number;
+      maxSkillBudgetPercent?: number;
+    };
+    policy?: {
+      allowDynamicInjection?: boolean;
+      failClosed?: boolean;
+    };
+  };
   conversationImportMaxFileSize?: number;
 };
 
@@ -948,6 +983,49 @@ export const memorySchema = z.object({
 
 export type TMemoryConfig = DeepPartial<z.infer<typeof memorySchema>>;
 
+const skillScopeSchema = z.enum(['org', 'global']);
+
+export const skillsSchema = z.object({
+  enabled: z.boolean().optional().default(true),
+  sync: z
+    .object({
+      intervalMinutes: z.number().int().positive().optional().default(60),
+      timeoutSeconds: z.number().int().positive().optional().default(30),
+      maxRepoSizeMB: z.number().positive().optional().default(50),
+    })
+    .optional(),
+  repositories: z
+    .array(
+      z.object({
+        id: z.string(),
+        url: z.string(),
+        branch: z.string().optional().default('main'),
+        scope: skillScopeSchema.optional().default('org'),
+        autoSync: z.boolean().optional().default(true),
+        forkingAllowed: z.boolean().optional().default(true),
+        requireApproval: z.boolean().optional().default(true),
+      }),
+    )
+    .optional(),
+  limits: z
+    .object({
+      maxSkillsPerUser: z.number().int().positive().optional().default(50),
+      maxActiveSkillsPerConversation: z.number().int().positive().optional().default(5),
+      maxSkillBodyChars: z.number().int().positive().optional().default(20000),
+      maxSkillTokens: z.number().int().positive().optional().default(4000),
+      maxSkillBudgetPercent: z.number().positive().max(1).optional().default(0.35),
+    })
+    .optional(),
+  policy: z
+    .object({
+      failClosed: z.boolean().optional().default(true),
+      allowDynamicInjection: z.boolean().optional().default(false),
+    })
+    .optional(),
+});
+
+export type TSkillsConfig = DeepPartial<z.infer<typeof skillsSchema>>;
+
 const customEndpointsSchema = z.array(endpointSchema.partial()).optional();
 
 export const configSchema = z.object({
@@ -956,6 +1034,7 @@ export const configSchema = z.object({
   ocr: ocrSchema.optional(),
   webSearch: webSearchSchema.optional(),
   memory: memorySchema.optional(),
+  skills: skillsSchema.optional(),
   secureImageLinks: z.boolean().optional(),
   imageOutputType: z.nativeEnum(EImageOutputType).default(EImageOutputType.PNG),
   includedTools: z.array(z.string()).optional(),

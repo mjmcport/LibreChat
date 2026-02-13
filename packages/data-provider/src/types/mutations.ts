@@ -323,10 +323,18 @@ export type UpdateRemoteAgentsPermOptions = MutationOptions<
 >;
 
 export type UpdateMarketplacePermVars = UpdatePermVars<p.TMarketplacePermissions>;
+export type UpdateSkillsPermVars = UpdatePermVars<p.TSkillsPermissions>;
 
 export type UpdateMarketplacePermOptions = MutationOptions<
   UpdatePermResponse,
   UpdateMarketplacePermVars,
+  unknown,
+  types.TError | null | undefined
+>;
+
+export type UpdateSkillsPermOptions = MutationOptions<
+  UpdatePermResponse,
+  UpdateSkillsPermVars,
   unknown,
   types.TError | null | undefined
 >;

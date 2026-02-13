@@ -16,6 +16,7 @@ import {
   remoteAgentsPermissionsSchema,
   temporaryChatPermissionsSchema,
   fileCitationsPermissionsSchema,
+  skillsPermissionsSchema,
 } from './permissions';
 
 /**
@@ -103,6 +104,15 @@ const defaultRolesSchema = z.object({
         [Permissions.SHARE]: z.boolean().default(true),
         [Permissions.SHARE_PUBLIC]: z.boolean().default(true),
       }),
+      [PermissionTypes.SKILLS]: skillsPermissionsSchema.extend({
+        [Permissions.USE]: z.boolean().default(true),
+        [Permissions.CREATE]: z.boolean().default(true),
+        [Permissions.SHARE]: z.boolean().default(true),
+        [Permissions.SHARE_PUBLIC]: z.boolean().default(true),
+        [Permissions.PUBLISH]: z.boolean().default(true),
+        [Permissions.FORK]: z.boolean().default(true),
+        [Permissions.REVIEW]: z.boolean().default(true),
+      }),
     }),
   }),
   [SystemRoles.USER]: roleSchema.extend({
@@ -175,6 +185,15 @@ export const roleDefaults = defaultRolesSchema.parse({
         [Permissions.SHARE]: true,
         [Permissions.SHARE_PUBLIC]: true,
       },
+      [PermissionTypes.SKILLS]: {
+        [Permissions.USE]: true,
+        [Permissions.CREATE]: true,
+        [Permissions.SHARE]: true,
+        [Permissions.SHARE_PUBLIC]: true,
+        [Permissions.PUBLISH]: true,
+        [Permissions.FORK]: true,
+        [Permissions.REVIEW]: true,
+      },
     },
   },
   [SystemRoles.USER]: {
@@ -200,6 +219,7 @@ export const roleDefaults = defaultRolesSchema.parse({
       [PermissionTypes.FILE_CITATIONS]: {},
       [PermissionTypes.MCP_SERVERS]: {},
       [PermissionTypes.REMOTE_AGENTS]: {},
+      [PermissionTypes.SKILLS]: {},
     },
   },
 });

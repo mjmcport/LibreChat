@@ -26,6 +26,8 @@ export * from './prompts';
 export * from './accessRole';
 export * from './aclEntry';
 export * from './group';
+export * from './skill';
+export * from './skillVersion';
 /* Web */
 export * from './web';
 /* MCP Servers */

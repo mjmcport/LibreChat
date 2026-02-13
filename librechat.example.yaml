@@ -95,6 +95,15 @@ interface:
     use: true
     share: false
     public: false
+  # Skills permissions and controls
+  # skills:
+  #   use: true
+  #   create: true
+  #   share: false
+  #   public: false
+  #   publish: false
+  #   fork: true
+  #   review: false
   peoplePicker:
     users: true
     groups: true
@@ -205,6 +214,31 @@ actions:
 #     - '*.example.com'           # Wildcard subdomain
 #     - 'https://secure.api.com'  # Protocol-restricted
 #     - 'http://internal:8080'    # Protocol and port restricted
+
+# Skills configuration
+# skills:
+#   enabled: true
+#   sync:
+#     intervalMinutes: 60
+#     timeoutSeconds: 30
+#     maxRepoSizeMB: 50
+#   repositories:
+#     - id: acme-core
+#       url: https://github.com/acme/agent-skills.git
+#       branch: main
+#       scope: org
+#       autoSync: true
+#       forkingAllowed: true
+#       requireApproval: true
+#   limits:
+#     maxSkillsPerUser: 50
+#     maxActiveSkillsPerConversation: 5
+#     maxSkillBodyChars: 20000
+#     maxSkillTokens: 4000
+#     maxSkillBudgetPercent: 0.35
+#   policy:
+#     failClosed: true
+#     allowDynamicInjection: false
 
 # Example MCP Servers Object Structure
 # mcpServers:
