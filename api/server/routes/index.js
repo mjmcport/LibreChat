@@ -26,9 +26,11 @@ const auth = require('./auth');
 const keys = require('./keys');
 const user = require('./user');
 const mcp = require('./mcp');
+const skills = require('./skills');
 
 module.exports = {
   mcp,
+  skills,
   auth,
   adminAuth,
   keys,

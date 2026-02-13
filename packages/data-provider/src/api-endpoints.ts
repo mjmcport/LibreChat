@@ -342,6 +342,7 @@ export const updatePeoplePickerPermissions = (roleName: string) =>
 export const updateMCPServersPermissions = (roleName: string) => `${getRole(roleName)}/mcp-servers`;
 export const updateRemoteAgentsPermissions = (roleName: string) =>
   `${getRole(roleName)}/remote-agents`;
+export const updateSkillsPermissions = (roleName: string) => `${getRole(roleName)}/skills`;
 
 export const updateMarketplacePermissions = (roleName: string) =>
   `${getRole(roleName)}/marketplace`;

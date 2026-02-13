@@ -45,6 +45,8 @@ function hasExplicitConfig(
       return interfaceConfig?.mcpServers !== undefined;
     case PermissionTypes.REMOTE_AGENTS:
       return interfaceConfig?.remoteAgents !== undefined;
+    case PermissionTypes.SKILLS:
+      return interfaceConfig?.skills !== undefined;
     default:
       return false;
   }
@@ -148,7 +150,15 @@ export async function updateInterfacePermissions({
     // Helper to extract value from boolean or object config
     type PermissionConfig =
       | boolean
-      | { use?: boolean; create?: boolean; share?: boolean; public?: boolean }
+      | {
+          use?: boolean;
+          create?: boolean;
+          share?: boolean;
+          public?: boolean;
+          publish?: boolean;
+          fork?: boolean;
+          review?: boolean;
+        }
       | undefined;
     const getConfigUse = (config: PermissionConfig) =>
       typeof config === 'boolean' ? config : config?.use;
@@ -158,6 +168,12 @@ export async function updateInterfacePermissions({
       typeof config === 'boolean' ? undefined : config?.share;
     const getConfigPublic = (config: PermissionConfig) =>
       typeof config === 'boolean' ? undefined : config?.public;
+    const getConfigPublish = (config: PermissionConfig) =>
+      typeof config === 'boolean' ? undefined : config?.publish;
+    const getConfigFork = (config: PermissionConfig) =>
+      typeof config === 'boolean' ? undefined : config?.fork;
+    const getConfigReview = (config: PermissionConfig) =>
+      typeof config === 'boolean' ? undefined : config?.review;
 
     // Get default values (for backward compat when config is boolean)
     const promptsDefaultUse =
@@ -176,6 +192,20 @@ export async function updateInterfacePermissions({
       typeof defaults.prompts === 'object' ? defaults.prompts?.public : undefined;
     const agentsDefaultPublic =
       typeof defaults.agents === 'object' ? defaults.agents?.public : undefined;
+    const skillsDefaultUse =
+      typeof defaults.skills === 'boolean' ? defaults.skills : defaults.skills?.use;
+    const skillsDefaultCreate =
+      typeof defaults.skills === 'object' ? defaults.skills?.create : undefined;
+    const skillsDefaultShare =
+      typeof defaults.skills === 'object' ? defaults.skills?.share : undefined;
+    const skillsDefaultPublic =
+      typeof defaults.skills === 'object' ? defaults.skills?.public : undefined;
+    const skillsDefaultPublish =
+      typeof defaults.skills === 'object' ? defaults.skills?.publish : undefined;
+    const skillsDefaultFork =
+      typeof defaults.skills === 'object' ? defaults.skills?.fork : undefined;
+    const skillsDefaultReview =
+      typeof defaults.skills === 'object' ? defaults.skills?.review : undefined;
 
     const allPermissions: Partial<Record<PermissionTypes, Record<string, boolean | undefined>>> = {
       [PermissionTypes.PROMPTS]: {
@@ -398,6 +428,69 @@ export async function updateInterfacePermissions({
                 loadedInterface.remoteAgents?.public,
                 defaultPerms[PermissionTypes.REMOTE_AGENTS]?.[Permissions.SHARE_PUBLIC],
                 defaults.remoteAgents?.public,
+              ),
+            }
+          : {}),
+      },
+      [PermissionTypes.SKILLS]: {
+        [Permissions.USE]: getPermissionValue(
+          getConfigUse(loadedInterface.skills),
+          defaultPerms[PermissionTypes.SKILLS]?.[Permissions.USE],
+          skillsDefaultUse,
+        ),
+        ...((typeof interfaceConfig?.skills === 'object' && 'create' in interfaceConfig.skills) ||
+        !existingPermissions?.[PermissionTypes.SKILLS]
+          ? {
+              [Permissions.CREATE]: getPermissionValue(
+                getConfigCreate(loadedInterface.skills),
+                defaultPerms[PermissionTypes.SKILLS]?.[Permissions.CREATE],
+                skillsDefaultCreate ?? true,
+              ),
+            }
+          : {}),
+        ...((typeof interfaceConfig?.skills === 'object' &&
+          ('share' in interfaceConfig.skills || 'public' in interfaceConfig.skills)) ||
+        !existingPermissions?.[PermissionTypes.SKILLS]
+          ? {
+              [Permissions.SHARE]: getPermissionValue(
+                getConfigShare(loadedInterface.skills),
+                defaultPerms[PermissionTypes.SKILLS]?.[Permissions.SHARE],
+                skillsDefaultShare,
+              ),
+              [Permissions.SHARE_PUBLIC]: getPermissionValue(
+                getConfigPublic(loadedInterface.skills),
+                defaultPerms[PermissionTypes.SKILLS]?.[Permissions.SHARE_PUBLIC],
+                skillsDefaultPublic,
+              ),
+            }
+          : {}),
+        ...((typeof interfaceConfig?.skills === 'object' && 'publish' in interfaceConfig.skills) ||
+        !existingPermissions?.[PermissionTypes.SKILLS]
+          ? {
+              [Permissions.PUBLISH]: getPermissionValue(
+                getConfigPublish(loadedInterface.skills),
+                defaultPerms[PermissionTypes.SKILLS]?.[Permissions.PUBLISH],
+                skillsDefaultPublish,
+              ),
+            }
+          : {}),
+        ...((typeof interfaceConfig?.skills === 'object' && 'fork' in interfaceConfig.skills) ||
+        !existingPermissions?.[PermissionTypes.SKILLS]
+          ? {
+              [Permissions.FORK]: getPermissionValue(
+                getConfigFork(loadedInterface.skills),
+                defaultPerms[PermissionTypes.SKILLS]?.[Permissions.FORK],
+                skillsDefaultFork,
+              ),
+            }
+          : {}),
+        ...((typeof interfaceConfig?.skills === 'object' && 'review' in interfaceConfig.skills) ||
+        !existingPermissions?.[PermissionTypes.SKILLS]
+          ? {
+              [Permissions.REVIEW]: getPermissionValue(
+                getConfigReview(loadedInterface.skills),
+                defaultPerms[PermissionTypes.SKILLS]?.[Permissions.REVIEW],
+                skillsDefaultReview,
               ),
             }
           : {}),

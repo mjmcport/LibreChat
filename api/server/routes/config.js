@@ -97,6 +97,13 @@ router.get('/', async function (req, res) {
       interface: appConfig?.interfaceConfig,
       turnstile: appConfig?.turnstileConfig,
       modelSpecs: appConfig?.modelSpecs,
+      skills: appConfig?.config?.skills
+        ? {
+            enabled: appConfig.config.skills.enabled,
+            limits: appConfig.config.skills.limits,
+            policy: appConfig.config.skills.policy,
+          }
+        : undefined,
       balance: balanceConfig,
       sharedLinksEnabled,
       publicSharedLinksEnabled,
