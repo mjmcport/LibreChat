@@ -4,6 +4,7 @@ const { isEnabled, getBalanceConfig } = require('@librechat/api');
 const { Constants, CacheKeys, defaultSocialLogins } = require('librechat-data-provider');
 const { getLdapConfig } = require('~/server/services/Config/ldap');
 const { getAppConfig } = require('~/server/services/Config/app');
+const { applyRepoPolicyOverrides } = require('~/server/services/Skills/repoPolicy');
 const { getProjectByName } = require('~/models/Project');
 const { getLogStores } = require('~/cache');
 
@@ -43,6 +44,7 @@ router.get('/', async function (req, res) {
 
   try {
     const appConfig = await getAppConfig({ role: req.user?.role });
+    const effectiveSkillsConfig = applyRepoPolicyOverrides(appConfig?.config?.skills);
 
     const isOpenIdEnabled =
       !!process.env.OPENID_CLIENT_ID &&
@@ -97,11 +99,12 @@ router.get('/', async function (req, res) {
       interface: appConfig?.interfaceConfig,
       turnstile: appConfig?.turnstileConfig,
       modelSpecs: appConfig?.modelSpecs,
-      skills: appConfig?.config?.skills
+      skills: effectiveSkillsConfig
         ? {
-            enabled: appConfig.config.skills.enabled,
-            limits: appConfig.config.skills.limits,
-            policy: appConfig.config.skills.policy,
+            enabled: effectiveSkillsConfig.enabled,
+            limits: effectiveSkillsConfig.limits,
+            policy: effectiveSkillsConfig.policy,
+            repositories: effectiveSkillsConfig.repositories,
           }
         : undefined,
       balance: balanceConfig,

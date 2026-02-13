@@ -9,6 +9,7 @@ const { parseSkillFile, resolveSkillMetadata } = require('./parser');
 const { createSkillDigest } = require('./hash');
 const { recordSyncAudit } = require('./audit');
 const { runPolicyChecks } = require('./policy');
+const { applyRepoPolicyOverrides } = require('./repoPolicy');
 const {
   getSkills,
   upsertSkill,
@@ -175,7 +176,7 @@ async function resolveGitRepoPath({ repo, syncConfig }) {
  */
 async function syncSkillsFromConfig({ appConfig, actorId, mode = 'manual' }) {
   const startedAt = Date.now();
-  const skillsConfig = appConfig?.config?.skills;
+  const skillsConfig = applyRepoPolicyOverrides(appConfig?.config?.skills);
   if (!skillsConfig?.enabled) {
     return {
       processed: 0,

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo, memo, useCallback } from 'react';
 import { AutoSizer, List } from 'react-virtualized';
+import { Puzzle } from 'lucide-react';
 import { Spinner, useCombobox } from '@librechat/client';
 import { useSetRecoilState, useRecoilValue } from 'recoil';
 import type { TPromptGroup } from 'librechat-data-provider';
@@ -7,6 +8,8 @@ import type { PromptOption } from '~/common';
 import VariableDialog from '~/components/Prompts/Groups/VariableDialog';
 import { removeCharIfLast, detectVariables } from '~/utils';
 import { usePromptGroupsContext } from '~/Providers';
+import { useInvokeSkillMutation, useSkillsQuery } from '~/data-provider';
+import SkillsCommand, { type SkillCommandOption } from './SkillsCommand';
 import MentionItem from './MentionItem';
 import { useLocalize } from '~/hooks';
 import store from '~/store';
@@ -54,14 +57,18 @@ function PromptsCommand({
   index,
   textAreaRef,
   submitPrompt,
+  conversationId,
 }: {
   index: number;
   textAreaRef: React.MutableRefObject<HTMLTextAreaElement | null>;
   submitPrompt: (textPrompt: string) => void;
+  conversationId?: string | null;
 }) {
   const localize = useLocalize();
   const { allPromptGroups, hasAccess } = usePromptGroupsContext();
   const { data, isLoading } = allPromptGroups;
+  const { data: skillsData, isLoading: isSkillsLoading } = useSkillsQuery();
+  const invokeSkillMutation = useInvokeSkillMutation();
 
   const [activeIndex, setActiveIndex] = useState(0);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -73,13 +80,46 @@ function PromptsCommand({
   const prompts = useMemo(() => data?.promptGroups, [data]);
   const promptsMap = useMemo(() => data?.promptsMap, [data]);
 
+  const skillOptions = useMemo<SkillCommandOption[]>(
+    () =>
+      (skillsData?.skills ?? []).map((skill) => ({
+        id: skill.skillId,
+        label: skill.name,
+        description: skill.description ?? `Skill (${skill.scope})`,
+        icon: <Puzzle size={14} />,
+        type: 'skill' as const,
+      })),
+    [skillsData?.skills],
+  );
+
+  const promptOptions = useMemo(
+    () =>
+      (prompts ?? []).map((prompt) => ({
+        ...prompt,
+        type: 'prompt' as const,
+      })),
+    [prompts],
+  );
+
+  const commandOptions = useMemo(
+    () => [...promptOptions, ...skillOptions],
+    [promptOptions, skillOptions],
+  );
+
   const { open, setOpen, searchValue, setSearchValue, matches } = useCombobox({
     value: '',
-    options: prompts ?? [],
+    options: commandOptions,
   });
 
   const handleSelect = useCallback(
-    (mention?: PromptOption, e?: React.KeyboardEvent<HTMLInputElement>) => {
+    (
+      mention?:
+        | (PromptOption & {
+            type?: 'prompt' | 'skill';
+          })
+        | undefined,
+      e?: React.KeyboardEvent<HTMLInputElement>,
+    ) => {
       if (!mention) {
         return;
       }
@@ -90,6 +130,19 @@ function PromptsCommand({
 
       if (textAreaRef.current) {
         removeCharIfLast(textAreaRef.current, commandChar);
+      }
+
+      if (mention.type === 'skill') {
+        invokeSkillMutation.mutate({
+          skillId: mention.id,
+          conversationId: conversationId ?? undefined,
+          operation: 'add',
+          persist: true,
+        });
+        requestAnimationFrame(() => {
+          textAreaRef.current?.focus();
+        });
+        return;
       }
 
       const group = promptsMap?.[mention.id];
@@ -109,7 +162,16 @@ function PromptsCommand({
         submitPrompt(group.productionPrompt?.prompt ?? '');
       }
     },
-    [setSearchValue, setOpen, setShowPromptsPopover, textAreaRef, promptsMap, submitPrompt],
+    [
+      setSearchValue,
+      setOpen,
+      setShowPromptsPopover,
+      textAreaRef,
+      promptsMap,
+      submitPrompt,
+      invokeSkillMutation,
+      conversationId,
+    ],
   );
 
   useEffect(() => {
@@ -133,7 +195,7 @@ function PromptsCommand({
     currentActiveItem?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
   }, [activeIndex]);
 
-  if (!hasAccess) {
+  if (!hasAccess && !isSkillsLoading && skillOptions.length === 0) {
     return null;
   }
 
@@ -146,7 +208,26 @@ function PromptsCommand({
     key: string;
     style: React.CSSProperties;
   }) => {
-    const mention = matches[index] as PromptOption;
+    const mention = matches[index] as PromptOption & { type?: 'prompt' | 'skill' };
+    if (mention.type === 'skill') {
+      return (
+        <SkillsCommand
+          index={index}
+          key={key}
+          style={style}
+          skill={mention as SkillCommandOption}
+          isActive={index === activeIndex}
+          onClick={() => {
+            if (timeoutRef.current) {
+              clearTimeout(timeoutRef.current);
+            }
+            timeoutRef.current = null;
+            handleSelect(mention);
+          }}
+        />
+      );
+    }
+
     return (
       <MentionItem
         index={index}
@@ -219,7 +300,7 @@ function PromptsCommand({
           />
           <div className="max-h-40 overflow-y-auto">
             {(() => {
-              if (isLoading && open) {
+              if ((isLoading || isSkillsLoading) && open) {
                 return (
                   <div className="flex h-32 items-center justify-center text-text-primary">
                     <Spinner />
@@ -227,7 +308,7 @@ function PromptsCommand({
                 );
               }
 
-              if (!isLoading && open) {
+              if (!isLoading && !isSkillsLoading && open) {
                 return (
                   <div className="max-h-40">
                     <AutoSizer disableHeight>

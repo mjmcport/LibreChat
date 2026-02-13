@@ -1,6 +1,13 @@
 import { useMemo } from 'react';
 import { Blocks, MCPIcon, AttachmentIcon } from '@librechat/client';
-import { Database, Bookmark, Settings2, ArrowRightToLine, MessageSquareQuote } from 'lucide-react';
+import {
+  Database,
+  Bookmark,
+  Settings2,
+  ArrowRightToLine,
+  MessageSquareQuote,
+  Puzzle,
+} from 'lucide-react';
 import {
   Permissions,
   EModelEndpoint,
@@ -19,6 +26,8 @@ import PromptsAccordion from '~/components/Prompts/PromptsAccordion';
 import Parameters from '~/components/SidePanel/Parameters/Panel';
 import { MemoryPanel } from '~/components/SidePanel/Memories';
 import FilesPanel from '~/components/SidePanel/Files/Panel';
+import { SkillsPanel } from '~/components/SidePanel/Skills';
+import { useGetStartupConfig } from '~/data-provider';
 import { useHasAccess, useMCPServerManager } from '~/hooks';
 
 export default function useSideNavLinks({
@@ -48,6 +57,10 @@ export default function useSideNavLinks({
     permissionType: PermissionTypes.MEMORIES,
     permission: Permissions.USE,
   });
+  const hasAccessToSkills = useHasAccess({
+    permissionType: PermissionTypes.SKILLS,
+    permission: Permissions.USE,
+  });
   const hasAccessToReadMemories = useHasAccess({
     permissionType: PermissionTypes.MEMORIES,
     permission: Permissions.READ,
@@ -69,6 +82,8 @@ export default function useSideNavLinks({
     permission: Permissions.CREATE,
   });
   const { availableMCPServers } = useMCPServerManager();
+  const { data: startupConfig } = useGetStartupConfig();
+  const skillsEnabled = startupConfig?.skills?.enabled !== false;
 
   const Links = useMemo(() => {
     const links: NavLink[] = [];
@@ -113,6 +128,16 @@ export default function useSideNavLinks({
         icon: MessageSquareQuote,
         id: 'prompts',
         Component: PromptsAccordion,
+      });
+    }
+
+    if (hasAccessToSkills && skillsEnabled) {
+      links.push({
+        title: 'Skills',
+        label: '',
+        icon: Puzzle,
+        id: 'skills',
+        Component: SkillsPanel,
       });
     }
 
@@ -188,6 +213,8 @@ export default function useSideNavLinks({
     hasAccessToAgents,
     hasAccessToCreateAgents,
     hasAccessToPrompts,
+    hasAccessToSkills,
+    skillsEnabled,
     hasAccessToMemories,
     hasAccessToReadMemories,
     interfaceConfig.parameters,

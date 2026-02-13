@@ -258,6 +258,19 @@ export type ResendVerifcationOptions = MutationOptions<
   types.VerifyEmailResponse,
   types.TResendVerificationEmail
 >;
+
+/* Skills */
+export type SkillInvokeVariables = {
+  skillId: string;
+  conversationId?: string;
+  operation?: 'add' | 'remove' | 'set';
+  activeSkillIds?: string[];
+  persist?: boolean;
+};
+
+export type SkillPreferencesVariables = {
+  activeSkillIds: string[];
+};
 export type RegistrationOptions = MutationOptions<
   types.TRegisterUserResponse,
   types.TRegisterUser,

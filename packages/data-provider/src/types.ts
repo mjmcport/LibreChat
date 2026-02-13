@@ -209,6 +209,108 @@ export type TUser = {
   updatedAt: string;
 };
 
+export type SkillState =
+  | 'candidate'
+  | 'evaluating'
+  | 'approved'
+  | 'published'
+  | 'blocked'
+  | 'archived';
+
+export type SkillScope = 'user' | 'org' | 'global';
+
+export type SkillRecord = {
+  _id: string;
+  skillId: string;
+  scope: SkillScope;
+  ownerId?: string;
+  name: string;
+  slug: string;
+  description?: string;
+  state: SkillState;
+  latestVersionId?: string;
+  publishedVersionId?: string;
+  forkingAllowed?: boolean;
+  forkedFromSkillId?: string;
+  updatedAt?: string;
+  createdAt?: string;
+};
+
+export type SkillVersionRecord = {
+  _id: string;
+  skillId: string;
+  version: string;
+  digest: string;
+  body: string;
+  frontmatter?: Record<string, unknown>;
+  compatibility?: Record<string, unknown>;
+  invocation?: {
+    userInvocable?: boolean;
+    modelInvocable?: boolean;
+  };
+  evaluation?: Record<string, unknown>;
+  publishedAt?: string;
+  createdAt?: string;
+};
+
+export type SkillPreferences = {
+  activeSkillIds: string[];
+};
+
+export type SkillListResponse = {
+  skills: SkillRecord[];
+};
+
+export type SkillDetailResponse = {
+  skill: SkillRecord;
+  versions: SkillVersionRecord[];
+};
+
+export type SkillPreferencesResponse = {
+  skillPreferences: SkillPreferences;
+};
+
+export type SkillReviewQueueResponse = {
+  skills: SkillRecord[];
+};
+
+export type SkillReviewEvidenceResponse = {
+  skillId: string;
+  versions: SkillVersionRecord[];
+};
+
+export type SkillEvaluateResponse = {
+  skillId: string;
+  versionId: string;
+  evaluation?: Record<string, unknown>;
+  status: 'pass' | 'fail';
+  failClosed: boolean;
+};
+
+export type SkillPublishResponse = {
+  skillId: string;
+  versionId: string;
+  state: SkillState;
+  publishedAt?: string;
+  requireApproval?: boolean;
+};
+
+export type SkillRepositoryRecord = {
+  id: string;
+  scope?: 'org' | 'global';
+  autoSync?: boolean;
+  requireApproval?: boolean;
+  forkingAllowed?: boolean;
+  override?: {
+    updatedAt?: string;
+    updatedBy?: string;
+  };
+};
+
+export type SkillRepositoriesResponse = {
+  repositories: SkillRepositoryRecord[];
+};
+
 export type TGetConversationsResponse = {
   conversations: TConversation[];
   pageNumber: string;
