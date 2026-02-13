@@ -23,6 +23,7 @@ const {
   applyRepoPolicyOverrides,
   setRepoForkingPolicy,
 } = require('~/server/services/Skills/repoPolicy');
+const { getGatewaySettings, gatewayRequest } = require('~/server/services/Skills/gateway');
 
 function normalizeSkillScopes(userId) {
   return {
@@ -58,8 +59,35 @@ function escapeRegex(input = '') {
   return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+async function resolveSkillsMode(req) {
+  const appConfig = await getAppConfig({ role: req.user?.role });
+  const gateway = getGatewaySettings(appConfig);
+  return { appConfig, gateway };
+}
+
+function externalModeMutationResponse(res) {
+  return res.status(403).json({
+    error: 'This operation is disabled in external skills mode',
+  });
+}
+
 async function listSkills(req, res) {
   try {
+    const { gateway } = await resolveSkillsMode(req);
+    if (gateway.enabled) {
+      const payload = await gatewayRequest({
+        req,
+        settings: gateway,
+        method: 'get',
+        path: '/v1/skills',
+        params: {
+          orgId: req.user?.orgId ?? req.user?.organizationId ?? 'default',
+          role: req.user?.role,
+        },
+      });
+      return res.status(200).json(payload);
+    }
+
     const skills = await getSkills(normalizeSkillScopes(req.user.id), '-__v');
     return res.status(200).json({ skills });
   } catch (error) {
@@ -91,6 +119,11 @@ async function getSkill(req, res) {
 
 async function createUserSkill(req, res) {
   try {
+    const { gateway } = await resolveSkillsMode(req);
+    if (gateway.enabled) {
+      return externalModeMutationResponse(res);
+    }
+
     const parsed = buildParsedSkillPayload(req.body);
     const metadata = resolveSkillMetadata({
       filePath: '/upload/SKILL.md',
@@ -160,6 +193,11 @@ async function createUserSkill(req, res) {
 
 async function updateUserSkill(req, res) {
   try {
+    const { gateway } = await resolveSkillsMode(req);
+    if (gateway.enabled) {
+      return externalModeMutationResponse(res);
+    }
+
     const skill = await getSkillByIdentifier(req.params.id);
     if (!skill) {
       return res.status(404).json({ error: 'Skill not found' });
@@ -224,6 +262,11 @@ async function updateUserSkill(req, res) {
 
 async function deleteUserSkill(req, res) {
   try {
+    const { gateway } = await resolveSkillsMode(req);
+    if (gateway.enabled) {
+      return externalModeMutationResponse(res);
+    }
+
     const skill = await getSkillByIdentifier(req.params.id);
     if (!skill) {
       return res.status(404).json({ error: 'Skill not found' });
@@ -243,7 +286,17 @@ async function deleteUserSkill(req, res) {
 
 async function syncSkills(req, res) {
   try {
-    const appConfig = await getAppConfig({ role: req.user?.role });
+    const { appConfig, gateway } = await resolveSkillsMode(req);
+    if (gateway.enabled) {
+      const payload = await gatewayRequest({
+        req,
+        settings: gateway,
+        method: 'post',
+        path: '/v1/admin/skills/sync',
+      });
+      return res.status(200).json({ summary: payload?.summary ?? payload });
+    }
+
     const summary = await syncSkillsFromConfig({
       appConfig,
       actorId: req.user?.id,
@@ -258,6 +311,21 @@ async function syncSkills(req, res) {
 
 async function listSyncRuns(req, res) {
   try {
+    const { gateway } = await resolveSkillsMode(req);
+    if (gateway.enabled) {
+      const payload = await gatewayRequest({
+        req,
+        settings: gateway,
+        method: 'get',
+        path: '/v1/admin/skills/sync-runs',
+        params: {
+          runLimit: req.query?.runLimit,
+          candidateLimit: req.query?.candidateLimit,
+        },
+      });
+      return res.status(200).json(payload);
+    }
+
     const runLimit = Number.parseInt(`${req.query?.runLimit ?? ''}`, 10);
     const candidateLimit = Number.parseInt(`${req.query?.candidateLimit ?? ''}`, 10);
     const runs = getSyncAudit(Number.isFinite(runLimit) ? runLimit : 50);
@@ -273,6 +341,11 @@ async function listSyncRuns(req, res) {
 
 async function forkSkill(req, res) {
   try {
+    const { gateway } = await resolveSkillsMode(req);
+    if (gateway.enabled) {
+      return externalModeMutationResponse(res);
+    }
+
     const sourceSkill = await getSkillByIdentifier(req.params.id);
     if (!sourceSkill) {
       return res.status(404).json({ error: 'Skill not found' });
@@ -388,6 +461,25 @@ async function updateSkillPreferences(req, res) {
 
 async function invokeSkill(req, res) {
   try {
+    const { gateway } = await resolveSkillsMode(req);
+    if (gateway.enabled) {
+      const payload = await gatewayRequest({
+        req,
+        settings: gateway,
+        method: 'post',
+        path: '/v1/skills/invoke',
+        data: {
+          userId: req.user?.id,
+          orgId: req.user?.orgId ?? req.user?.organizationId ?? 'default',
+          conversationId: req.body?.conversationId,
+          operation: req.body?.operation ?? 'add',
+          skillId: req.body?.skillId,
+          activeSkillIds: req.body?.activeSkillIds,
+        },
+      });
+      return res.status(200).json(payload);
+    }
+
     const { skillId, conversationId, operation = 'add', persist = false } = req.body ?? {};
     if (!skillId || typeof skillId !== 'string') {
       return res.status(400).json({ error: 'skillId is required' });
@@ -466,7 +558,17 @@ async function invokeSkill(req, res) {
 
 async function listSkillRepositories(req, res) {
   try {
-    const appConfig = await getAppConfig({ role: req.user?.role });
+    const { appConfig, gateway } = await resolveSkillsMode(req);
+    if (gateway.enabled) {
+      const payload = await gatewayRequest({
+        req,
+        settings: gateway,
+        method: 'get',
+        path: '/v1/admin/repos',
+      });
+      return res.status(200).json(payload);
+    }
+
     const effectiveSkillsConfig = applyRepoPolicyOverrides(appConfig?.config?.skills, true);
     return res.status(200).json({
       repositories: effectiveSkillsConfig?.repositories ?? [],
@@ -479,6 +581,20 @@ async function listSkillRepositories(req, res) {
 
 async function updateSkillRepositoryForkPolicy(req, res) {
   try {
+    const { appConfig, gateway } = await resolveSkillsMode(req);
+    if (gateway.enabled) {
+      const payload = await gatewayRequest({
+        req,
+        settings: gateway,
+        method: 'put',
+        path: `/v1/admin/repos/${encodeURIComponent(req.params?.repoId ?? '')}/fork-policy`,
+        data: {
+          forkingAllowed: req.body?.forkingAllowed,
+        },
+      });
+      return res.status(200).json(payload);
+    }
+
     const repoId = `${req.params?.repoId ?? ''}`.trim();
     const forkingAllowed = req.body?.forkingAllowed;
     if (!repoId) {
@@ -489,7 +605,6 @@ async function updateSkillRepositoryForkPolicy(req, res) {
       return res.status(400).json({ error: 'forkingAllowed must be a boolean' });
     }
 
-    const appConfig = await getAppConfig({ role: req.user?.role });
     const repos = appConfig?.config?.skills?.repositories ?? [];
     const repoExists = repos.some((repo) => repo.id === repoId);
     if (!repoExists) {

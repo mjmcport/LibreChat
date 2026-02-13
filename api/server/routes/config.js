@@ -102,6 +102,11 @@ router.get('/', async function (req, res) {
       skills: effectiveSkillsConfig
         ? {
             enabled: effectiveSkillsConfig.enabled,
+            provider: effectiveSkillsConfig.provider
+              ? {
+                  mode: effectiveSkillsConfig.provider.mode,
+                }
+              : undefined,
             limits: effectiveSkillsConfig.limits,
             policy: effectiveSkillsConfig.policy,
             rollout: effectiveSkillsConfig.rollout,
