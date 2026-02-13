@@ -9,6 +9,10 @@ const {
   updateSkillVersion,
 } = require('~/models/Skill');
 const { runRequiredEvaluators } = require('~/server/services/Skills/evaluators/runner');
+const {
+  recordEvaluationAudit,
+  recordPublishAudit,
+} = require('~/server/services/Skills/audit');
 
 function getRepoPolicyForSkill({ appConfig, skill }) {
   const skillsConfig = appConfig?.config?.skills;
@@ -117,6 +121,15 @@ async function evaluateSkill(req, res) {
       },
     });
 
+    recordEvaluationAudit({
+      level: evaluation.status === 'pass' ? 'info' : 'warn',
+      skillId: skill.skillId,
+      versionId: `${version._id}`,
+      status: evaluation.status,
+      findings: evaluation.findings?.length ?? 0,
+      reviewerId: req.user?.id,
+    });
+
     return res.status(200).json({
       skillId: skill.skillId,
       versionId: version._id,
@@ -162,6 +175,15 @@ async function publishSkill(req, res) {
         },
       });
 
+      recordPublishAudit({
+        level: 'warn',
+        skillId: skill.skillId,
+        versionId: `${version._id}`,
+        status: 'blocked',
+        reason: 'fail-closed-evaluation',
+        reviewerId: req.user?.id,
+      });
+
       return res.status(409).json({
         error: 'Cannot publish: required evaluations did not pass (fail-closed).',
         evaluationStatus: evaluationStatus ?? 'missing',
@@ -183,6 +205,15 @@ async function publishSkill(req, res) {
         publishedVersionId: version._id,
         updatedBy: req.user?.id,
       },
+    });
+
+    recordPublishAudit({
+      level: 'info',
+      skillId: skill.skillId,
+      versionId: `${version._id}`,
+      status: 'published',
+      reviewerId: req.user?.id,
+      requireApproval: repoPolicy.requireApproval,
     });
 
     return res.status(200).json({

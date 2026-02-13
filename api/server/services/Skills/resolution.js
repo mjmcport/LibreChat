@@ -6,6 +6,7 @@ const {
   getSkillVersionsByIds,
   getSkillVersionById,
 } = require('~/models/Skill');
+const { recordRuntimeAudit } = require('./audit');
 const { detectSkillConflicts } = require('./conflicts');
 const { applySkillBudget } = require('./budget');
 
@@ -63,6 +64,15 @@ async function resolveConversationSkills({ req, conversationId, model, requestAc
   if (pinnedVersionIds.length > 0) {
     const pinnedVersions = await getSkillVersionsByIds({ versionIds: pinnedVersionIds });
     const instructions = buildSkillsInstructions(pinnedVersions);
+    recordRuntimeAudit({
+      level: 'info',
+      status: 'pinned',
+      conversationId,
+      userId: req.user?.id,
+      selected: pinnedVersions.length,
+      dropped: 0,
+      model,
+    });
 
     return {
       instructions,
@@ -155,6 +165,15 @@ async function resolveConversationSkills({ req, conversationId, model, requestAc
 
   const conflict = detectSkillConflicts(resolved);
   if (conflict.hasBlockingConflict) {
+    recordRuntimeAudit({
+      level: 'warn',
+      status: 'blocked',
+      reason: 'locked-org-conflict',
+      conversationId,
+      userId: req.user?.id,
+      findings: conflict.findings?.length ?? 0,
+      model,
+    });
     return {
       instructions: '',
       activeSkillVersionIds: [],
@@ -191,6 +210,18 @@ async function resolveConversationSkills({ req, conversationId, model, requestAc
   });
 
   if (!budget.ok) {
+    recordRuntimeAudit({
+      level: 'warn',
+      status: 'blocked',
+      reason: budget.reason,
+      conversationId,
+      userId: req.user?.id,
+      selected: budget.selected?.length ?? 0,
+      dropped: budget.dropped?.length ?? 0,
+      model,
+      budget: budget.totalBudget,
+      used: budget.used,
+    });
     return {
       instructions: '',
       activeSkillVersionIds: [],
@@ -206,6 +237,18 @@ async function resolveConversationSkills({ req, conversationId, model, requestAc
   }
 
   const instructions = buildSkillsInstructions(budget.selected);
+
+  recordRuntimeAudit({
+    level: budget.dropped.length > 0 ? 'warn' : 'info',
+    status: 'resolved',
+    conversationId,
+    userId: req.user?.id,
+    selected: budget.selected.length,
+    dropped: budget.dropped.length,
+    model,
+    budget: budget.totalBudget,
+    used: budget.used,
+  });
 
   return {
     instructions,

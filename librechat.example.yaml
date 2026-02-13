@@ -239,6 +239,11 @@ actions:
 #   policy:
 #     failClosed: true
 #     allowDynamicInjection: false
+#   rollout:
+#     enabled: true
+#     # Optional staged rollout by role name.
+#     # If omitted, skills are available to any role with SKILLS permissions.
+#     # roles: ['ADMIN', 'USER']
 
 # Example MCP Servers Object Structure
 # mcpServers:

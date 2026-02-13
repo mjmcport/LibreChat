@@ -51,7 +51,12 @@ describe('SkillsController', () => {
 
     await listSkills(req, res);
 
-    expect(getSkills).toHaveBeenCalledWith({}, '-__v');
+    expect(getSkills).toHaveBeenCalledWith(
+      {
+        $or: [{ scope: { $in: ['org', 'global'] } }, { scope: 'user', ownerId: 'user-123' }],
+      },
+      '-__v',
+    );
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith({
       skills: [{ skillId: 'org:my-skill' }],
