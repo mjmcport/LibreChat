@@ -236,7 +236,12 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
               textAreaRef={textAreaRef}
             />
           )}
-          <PromptsCommand index={index} textAreaRef={textAreaRef} submitPrompt={submitPrompt} />
+          <PromptsCommand
+            index={index}
+            textAreaRef={textAreaRef}
+            submitPrompt={submitPrompt}
+            conversationId={conversation?.conversationId}
+          />
           <div
             onClick={handleContainerClick}
             className={cn(

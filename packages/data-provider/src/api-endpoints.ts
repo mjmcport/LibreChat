@@ -380,6 +380,22 @@ export const memories = () => `${BASE_URL}/api/memories`;
 export const memory = (key: string) => `${memories()}/${encodeURIComponent(key)}`;
 export const memoryPreferences = () => `${memories()}/preferences`;
 
+/* Skills */
+export const skills = () => `${BASE_URL}/api/skills`;
+export const skill = (id: string) => `${skills()}/${encodeURIComponent(id)}`;
+export const skillPreferences = () => `${skills()}/preferences`;
+export const skillInvoke = () => `${skills()}/invoke`;
+export const skillFork = (id: string) => `${skill(id)}/fork`;
+export const skillSync = () => `${skills()}/sync`;
+export const skillSyncRuns = () => `${skills()}/sync/runs`;
+export const skillReviewQueue = () => `${skills()}/review/queue`;
+export const skillReview = (id: string) => `${skill(id)}/review`;
+export const skillEvaluate = (id: string) => `${skill(id)}/evaluate`;
+export const skillPublish = (id: string) => `${skill(id)}/publish`;
+export const skillRepositories = () => `${skills()}/repositories`;
+export const skillRepositoryForkPolicy = (repoId: string) =>
+  `${skillRepositories()}/${encodeURIComponent(repoId)}/fork-policy`;
+
 export const searchPrincipals = (params: q.PrincipalSearchParams) => {
   const { q: query, limit, types } = params;
   let url = `${BASE_URL}/api/permissions/search-principals?q=${encodeURIComponent(query)}`;

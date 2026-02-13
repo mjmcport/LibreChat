@@ -1032,6 +1032,106 @@ export const createMemory = (data: {
   return request.post(endpoints.memories(), data);
 };
 
+/* Skills */
+export const listSkills = (): Promise<t.SkillListResponse> => {
+  return request.get(endpoints.skills());
+};
+
+export const getSkill = (id: string): Promise<t.SkillDetailResponse> => {
+  return request.get(endpoints.skill(id));
+};
+
+export const createSkill = (payload: {
+  content?: string;
+  instructions?: string;
+  name?: string;
+  description?: string;
+  version?: string;
+  compatibility?: Record<string, unknown>;
+}): Promise<t.SkillDetailResponse> => {
+  return request.post(endpoints.skills(), payload);
+};
+
+export const updateSkill = (
+  id: string,
+  payload: {
+    content?: string;
+    instructions?: string;
+    name?: string;
+    description?: string;
+    version?: string;
+    compatibility?: Record<string, unknown>;
+  },
+): Promise<t.SkillDetailResponse> => {
+  return request.put(endpoints.skill(id), payload);
+};
+
+export const deleteSkill = (id: string): Promise<{ deleted: boolean; skillId: string }> => {
+  return request.delete(endpoints.skill(id));
+};
+
+export const forkSkill = (id: string): Promise<{
+  skill: t.SkillRecord;
+  version: t.SkillVersionRecord;
+  forkedFrom: string;
+}> => {
+  return request.post(endpoints.skillFork(id));
+};
+
+export const invokeSkill = (payload: {
+  skillId: string;
+  conversationId?: string;
+  operation?: 'add' | 'remove' | 'set';
+  activeSkillIds?: string[];
+  persist?: boolean;
+}): Promise<{ skillId: string; activeSkillIds: string[]; persisted: boolean }> => {
+  return request.post(endpoints.skillInvoke(), payload);
+};
+
+export const getSkillPreferences = (): Promise<t.SkillPreferencesResponse> => {
+  return request.get(endpoints.skillPreferences());
+};
+
+export const updateSkillPreferences = (payload: {
+  activeSkillIds: string[];
+}): Promise<t.SkillPreferencesResponse> => {
+  return request.put(endpoints.skillPreferences(), payload);
+};
+
+export const listSkillReviewQueue = (limit?: number): Promise<t.SkillReviewQueueResponse> => {
+  const url = Number.isFinite(limit) ? `${endpoints.skillReviewQueue()}?limit=${limit}` : endpoints.skillReviewQueue();
+  return request.get(url);
+};
+
+export const getSkillReviewEvidence = (id: string): Promise<t.SkillReviewEvidenceResponse> => {
+  return request.get(endpoints.skillReview(id));
+};
+
+export const evaluateSkill = (
+  id: string,
+  payload?: { versionId?: string },
+): Promise<t.SkillEvaluateResponse> => {
+  return request.post(endpoints.skillEvaluate(id), payload ?? {});
+};
+
+export const publishSkill = (
+  id: string,
+  payload?: { versionId?: string },
+): Promise<t.SkillPublishResponse> => {
+  return request.post(endpoints.skillPublish(id), payload ?? {});
+};
+
+export const listSkillRepositories = (): Promise<t.SkillRepositoriesResponse> => {
+  return request.get(endpoints.skillRepositories());
+};
+
+export const updateSkillRepositoryForkPolicy = (
+  repoId: string,
+  payload: { forkingAllowed: boolean },
+): Promise<{ repoId: string; forkingAllowed: boolean; modifiedSkills: number }> => {
+  return request.put(endpoints.skillRepositoryForkPolicy(repoId), payload);
+};
+
 export function searchPrincipals(
   params: q.PrincipalSearchParams,
 ): Promise<q.PrincipalSearchResponse> {

@@ -838,6 +838,17 @@ export type TStartupConfig = {
   mcpPlaceholder?: string;
   skills?: {
     enabled?: boolean;
+    repositories?: Array<{
+      id: string;
+      scope?: 'org' | 'global';
+      autoSync?: boolean;
+      requireApproval?: boolean;
+      forkingAllowed?: boolean;
+      override?: {
+        updatedAt?: string;
+        updatedBy?: string;
+      };
+    }>;
     limits?: {
       maxActiveSkillsPerConversation?: number;
       maxSkillBudgetPercent?: number;

@@ -52,6 +52,13 @@ export enum QueryKeys {
   banner = 'banner',
   /* Memories */
   memories = 'memories',
+  /* Skills */
+  skills = 'skills',
+  skill = 'skill',
+  skillPreferences = 'skillPreferences',
+  skillReviewQueue = 'skillReviewQueue',
+  skillReviewEvidence = 'skillReviewEvidence',
+  skillRepositories = 'skillRepositories',
   principalSearch = 'principalSearch',
   accessRoles = 'accessRoles',
   resourcePermissions = 'resourcePermissions',
@@ -96,4 +103,12 @@ export enum MutationKeys {
   enableTwoFactor = 'enableTwoFactor',
   verifyTwoFactor = 'verifyTwoFactor',
   updateMemoryPreferences = 'updateMemoryPreferences',
+  createSkill = 'createSkill',
+  updateSkill = 'updateSkill',
+  deleteSkill = 'deleteSkill',
+  forkSkill = 'forkSkill',
+  invokeSkill = 'invokeSkill',
+  evaluateSkill = 'evaluateSkill',
+  publishSkill = 'publishSkill',
+  updateSkillRepositoryForkPolicy = 'updateSkillRepositoryForkPolicy',
 }

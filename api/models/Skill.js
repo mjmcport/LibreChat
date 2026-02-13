@@ -83,6 +83,24 @@ const updateSkill = async ({ filter, update }) => {
   }
 };
 
+const updateSkills = async ({ filter, update }) => {
+  try {
+    return await Skill.updateMany(filter, { $set: update });
+  } catch (error) {
+    logger.error('[updateSkills] Error updating skills', error);
+    throw error;
+  }
+};
+
+const createSkill = async (payload) => {
+  try {
+    return await Skill.create(payload);
+  } catch (error) {
+    logger.error('[createSkill] Error creating skill', error);
+    throw error;
+  }
+};
+
 const createSkillVersion = async (payload) => {
   try {
     return await SkillVersion.create(payload);
@@ -137,17 +155,36 @@ const updateSkillVersion = async ({ filter, update }) => {
   }
 };
 
+const deleteSkill = async ({ filter }) => {
+  try {
+    const skill = await Skill.findOne(filter).lean();
+    if (!skill) {
+      return { deleted: false, skill: null };
+    }
+
+    await SkillVersion.deleteMany({ skillId: skill._id });
+    await Skill.deleteOne({ _id: skill._id });
+    return { deleted: true, skill };
+  } catch (error) {
+    logger.error('[deleteSkill] Error deleting skill', error);
+    throw error;
+  }
+};
+
 module.exports = {
   getSkills,
   getPublishedSkills,
   getSkillById,
   getSkillByIdentifier,
+  createSkill,
   upsertSkill,
   updateSkill,
+  updateSkills,
   createSkillVersion,
   getSkillVersionByDigest,
   getSkillVersionById,
   getSkillVersions,
   getSkillVersionsByIds,
   updateSkillVersion,
+  deleteSkill,
 };
