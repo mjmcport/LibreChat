@@ -681,10 +681,3 @@ const chatV1 = async (req, res) => {
 };
 
 module.exports = chatV1;
-  let skillsResolution = {
-    instructions: '',
-    activeSkillVersionIds: [],
-    activeSkillIds: [],
-    resolutionMeta: {},
-  };
-  let effectivePromptPrefix = promptPrefix;
