@@ -8,6 +8,7 @@ const { logger } = require('@librechat/data-schemas');
 const { parseSkillFile, resolveSkillMetadata } = require('./parser');
 const { createSkillDigest } = require('./hash');
 const { recordSyncAudit } = require('./audit');
+const { runPolicyChecks } = require('./policy');
 const {
   getSkills,
   upsertSkill,
@@ -298,6 +299,18 @@ async function syncSkillsFromConfig({ appConfig, actorId, mode = 'manual' }) {
         try {
           assertSkillLimits({ parsed, limits: skillsConfig?.limits });
           assertNoDynamicInjection({ body: parsed.body, policy: skillsConfig?.policy });
+
+          const policyResult = runPolicyChecks({
+            frontmatter: parsed.frontmatter,
+            body: parsed.body,
+            policy: skillsConfig?.policy,
+            limits: skillsConfig?.limits,
+          });
+
+          if (!policyResult.pass) {
+            const firstHighFinding = policyResult.findings.find((f) => f.severity === 'high');
+            throw new Error(firstHighFinding?.message ?? 'Policy checks failed');
+          }
         } catch (validationError) {
           await updateSkill({
             filter: { _id: skillDoc._id },
