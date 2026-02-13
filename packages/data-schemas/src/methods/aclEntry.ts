@@ -314,10 +314,15 @@ export function createAclEntryMethods(mongoose: typeof import('mongoose')) {
 
     const options = {
       new: true,
+      upsert: true,
       ...sessionOpts,
     };
 
-    return await AclEntry.findOneAndUpdate(query, { $set: { permBits: currentBits } }, options);
+    return await AclEntry.findOneAndUpdate(
+      { ...query, permBits: existing?.permBits ?? 0 },
+      { $set: { permBits: currentBits } },
+      options,
+    );
   }
 
   /**

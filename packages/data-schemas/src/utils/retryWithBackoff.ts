@@ -37,6 +37,12 @@ export async function retryWithBackoff<T>(
     retryableErrors = DEFAULT_OPTIONS.retryableErrors,
   } = options;
 
+  if (maxAttempts < 1 || baseDelayMs < 0 || maxDelayMs < 0) {
+    throw new Error(
+      `[retryWithBackoff] Invalid options: maxAttempts must be >= 1, delays must be non-negative`,
+    );
+  }
+
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       return await operation();
@@ -62,7 +68,8 @@ export async function retryWithBackoff<T>(
       );
 
       if (options.onRetry) {
-        options.onRetry(err as Error, attempt, delayMs);
+        const normalizedError = err instanceof Error ? err : new Error(String(err));
+        options.onRetry(normalizedError, attempt, delayMs);
       }
 
       await new Promise((resolve) => setTimeout(resolve, delayMs));
@@ -93,7 +100,14 @@ export async function createIndexesWithRetry(
  * contention on the DocumentDB catalog.
  */
 export async function initializeOrgCollections(
-  models: Record<string, { createCollection: () => Promise<unknown>; createIndexes: () => Promise<unknown>; modelName: string }>,
+  models: Record<
+    string,
+    {
+      createCollection: () => Promise<unknown>;
+      createIndexes: () => Promise<unknown>;
+      modelName: string;
+    }
+  >,
   options: RetryOptions = {},
 ): Promise<{ totalMs: number; perModel: Array<{ name: string; ms: number }> }> {
   const perModel: Array<{ name: string; ms: number }> = [];

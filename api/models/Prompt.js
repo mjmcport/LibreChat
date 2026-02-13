@@ -22,12 +22,12 @@ const { PromptGroup, Prompt, AclEntry } = require('~/db/models');
  * Replaces $lookup aggregation for FerretDB compatibility.
  */
 const attachProductionPrompts = async (groups) => {
-  const productionIds = groups.map((g) => g.productionId).filter(Boolean);
-  if (productionIds.length === 0) {
+  const uniqueIds = [...new Set(groups.map((g) => g.productionId?.toString()).filter(Boolean))];
+  if (uniqueIds.length === 0) {
     return groups.map((g) => ({ ...g, productionPrompt: null }));
   }
 
-  const prompts = await Prompt.find({ _id: { $in: productionIds } })
+  const prompts = await Prompt.find({ _id: { $in: uniqueIds } })
     .select('prompt')
     .lean();
   const promptMap = new Map(prompts.map((p) => [p._id.toString(), p]));
