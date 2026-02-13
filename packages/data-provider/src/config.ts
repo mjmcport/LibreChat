@@ -838,6 +838,14 @@ export type TStartupConfig = {
   mcpPlaceholder?: string;
   skills?: {
     enabled?: boolean;
+    provider?: {
+      mode?: 'internal' | 'external';
+      gateway?: {
+        baseUrl?: string;
+        timeoutMs?: number;
+        forwardUserAuth?: boolean;
+      };
+    };
     repositories?: Array<{
       id: string;
       scope?: 'org' | 'global';
@@ -1002,6 +1010,18 @@ const skillScopeSchema = z.enum(['org', 'global']);
 
 export const skillsSchema = z.object({
   enabled: z.boolean().optional().default(true),
+  provider: z
+    .object({
+      mode: z.enum(['internal', 'external']).optional().default('internal'),
+      gateway: z
+        .object({
+          baseUrl: z.string().optional(),
+          timeoutMs: z.number().int().positive().optional().default(15000),
+          forwardUserAuth: z.boolean().optional().default(false),
+        })
+        .optional(),
+    })
+    .optional(),
   sync: z
     .object({
       intervalMinutes: z.number().int().positive().optional().default(60),

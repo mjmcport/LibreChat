@@ -37,7 +37,7 @@ const { getConvo } = require('~/models/Conversation');
 const { updateUser } = require('~/models');
 const getLogStores = require('~/cache/getLogStores');
 const { getOpenAIClient } = require('./helpers');
-const { resolveConversationSkills } = require('~/server/services/Skills/resolution');
+const { resolveSkillsForConversation } = require('~/server/services/Skills/resolve');
 
 /**
  * @route POST /
@@ -312,7 +312,7 @@ const chatV1 = async (req, res) => {
       },
     };
 
-    skillsResolution = await resolveConversationSkills({
+    skillsResolution = await resolveSkillsForConversation({
       req,
       conversationId,
       model,

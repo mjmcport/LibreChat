@@ -218,6 +218,15 @@ actions:
 # Skills configuration
 # skills:
 #   enabled: true
+#   provider:
+#     # internal = use built-in LibreChat skills pipeline
+#     # external = proxy to a separate Skills Gateway service
+#     mode: internal
+#     gateway:
+#       baseUrl: https://skills-gateway.internal
+#       timeoutMs: 15000
+#       # Forward bearer token to gateway if gateway performs user-level auth.
+#       forwardUserAuth: false
 #   sync:
 #     intervalMinutes: 60
 #     timeoutSeconds: 30
