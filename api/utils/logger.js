@@ -9,4 +9,19 @@ const logger = winston.createLogger({
   ],
 });
 
+/**
+ * Emit structured skill lifecycle events.
+ * @param {string} eventName
+ * @param {Record<string, unknown>} payload
+ * @param {'info'|'warn'|'error'} [level='info']
+ */
+logger.logSkillEvent = function logSkillEvent(eventName, payload, level = 'info') {
+  logger.log({
+    level,
+    event: eventName,
+    category: 'skills',
+    ...payload,
+  });
+};
+
 module.exports = logger;

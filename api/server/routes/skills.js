@@ -3,6 +3,7 @@ const { Permissions, PermissionTypes } = require('librechat-data-provider');
 const { generateCheckAccess } = require('@librechat/api');
 const { requireJwtAuth, checkAdmin } = require('~/server/middleware');
 const { getRoleByName } = require('~/models/Role');
+const { getAppConfig } = require('~/server/services/Config/app');
 const {
   listSkills,
   getSkill,
@@ -53,7 +54,34 @@ const checkSkillsPublish = generateCheckAccess({
   getRoleByName,
 });
 
+async function checkSkillsRollout(req, res, next) {
+  try {
+    const appConfig = await getAppConfig({ role: req.user?.role });
+    const skillsConfig = appConfig?.config?.skills;
+    if (!skillsConfig?.enabled) {
+      return res.status(403).json({ error: 'Skills are disabled by configuration' });
+    }
+
+    const rollout = skillsConfig?.rollout;
+    if (rollout?.enabled === false) {
+      return res.status(403).json({ error: 'Skills rollout is disabled' });
+    }
+
+    if (Array.isArray(rollout?.roles) && rollout.roles.length > 0) {
+      const allowed = rollout.roles.includes(req.user?.role);
+      if (!allowed) {
+        return res.status(403).json({ error: 'Skills not enabled for this role' });
+      }
+    }
+
+    return next();
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to resolve skills rollout policy' });
+  }
+}
+
 router.use(requireJwtAuth);
+router.use(checkSkillsRollout);
 router.use(checkSkillsAccess);
 
 router.get('/', listSkills);

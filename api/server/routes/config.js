@@ -104,6 +104,7 @@ router.get('/', async function (req, res) {
             enabled: effectiveSkillsConfig.enabled,
             limits: effectiveSkillsConfig.limits,
             policy: effectiveSkillsConfig.policy,
+            rollout: effectiveSkillsConfig.rollout,
             repositories: effectiveSkillsConfig.repositories,
           }
         : undefined,

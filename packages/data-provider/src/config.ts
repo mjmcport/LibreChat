@@ -857,6 +857,10 @@ export type TStartupConfig = {
       allowDynamicInjection?: boolean;
       failClosed?: boolean;
     };
+    rollout?: {
+      enabled?: boolean;
+      roles?: string[];
+    };
   };
   conversationImportMaxFileSize?: number;
 };
@@ -1031,6 +1035,12 @@ export const skillsSchema = z.object({
     .object({
       failClosed: z.boolean().optional().default(true),
       allowDynamicInjection: z.boolean().optional().default(false),
+    })
+    .optional(),
+  rollout: z
+    .object({
+      enabled: z.boolean().optional().default(true),
+      roles: z.array(z.string()).optional(),
     })
     .optional(),
 });
