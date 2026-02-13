@@ -67,7 +67,7 @@ type PromptDoc = mongoose.Document & {
 async function attachProductionPrompts(
   groups: Array<Record<string, unknown>>,
   PromptModel: mongoose.Model<PromptDoc>,
-) {
+): Promise<Array<Record<string, unknown>>> {
   const productionIds = groups.map((g) => g.productionId as Types.ObjectId).filter(Boolean);
 
   if (productionIds.length === 0) {
@@ -203,7 +203,9 @@ describeIfFerretDB('Prompt $lookup replacement - FerretDB compatibility', () => 
         Prompt,
       );
 
-      expect((result[0].productionId as Types.ObjectId).toString()).toBe(prompt._id.toString());
+      expect((result[0].productionId as Types.ObjectId).toString()).toBe(
+        (prompt._id as Types.ObjectId).toString(),
+      );
       expect((result[0].productionPrompt as Record<string, unknown>).prompt).toBe('keep id');
     });
   });

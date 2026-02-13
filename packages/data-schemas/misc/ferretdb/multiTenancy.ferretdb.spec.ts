@@ -171,7 +171,8 @@ function catalogMetrics() {
 
 /** Measure point-query latency over N iterations and return percentile stats */
 async function measureLatency(
-  model: mongoose.Model<unknown>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  model: mongoose.Model<any>,
   filter: Record<string, unknown>,
   iterations = 50,
 ) {
@@ -564,7 +565,7 @@ describeIfFerretDB('FerretDB Multi-Tenancy Benchmark', () => {
         const wHigh = BigInt(walMid) - BigInt(walBefore);
         const wLow = BigInt(walAfter) - BigInt(walMid);
         console.log(`  WAL: high-idx=${wHigh} bytes, bare=${wLow} bytes`);
-        if (wLow > 0n) {
+        if (wLow > BigInt(0)) {
           console.log(`  WAL ratio: ${fmt(Number(wHigh) / Number(wLow))}x`);
         }
       }

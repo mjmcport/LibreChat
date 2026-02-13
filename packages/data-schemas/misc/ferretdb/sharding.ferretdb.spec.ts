@@ -115,10 +115,12 @@ class TenantRouter {
   private pools: PoolConfig[] = [];
   private poolConns = new Map<string, Connection>();
   private orgConns = new Map<string, Connection>();
-  private orgModels = new Map<string, Record<string, Model<unknown>>>();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private orgModels = new Map<string, Record<string, Model<any>>>();
   private assignmentCache = new Map<string, string>();
   private controlConn!: Connection;
-  private Assignment!: Model<unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private Assignment!: Model<any>;
 
   async initialize(pools: PoolConfig[], controlUri: string): Promise<void> {
     this.pools = pools;
@@ -169,7 +171,8 @@ class TenantRouter {
   }
 
   /** Convenience: get a single model for an org */
-  async getModel(orgId: string, modelName: string): Promise<Model<unknown>> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async getModel(orgId: string, modelName: string): Promise<Model<any>> {
     const models = await this.getOrgModels(orgId);
     const model = models[modelName];
     if (!model) {
@@ -498,16 +501,20 @@ describeIfFerretDB('Sharding PoC', () => {
 
   describe('simulated Express middleware pattern', () => {
     it('demonstrates the request-scoped getModel pattern', async () => {
-      const fakeReq = { orgId: 'org_1' } as { orgId: string; getModel?: typeof router.getModel };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const fakeReq = { orgId: 'org_1' } as {
+        orgId: string;
+        getModel?: (name: string) => Promise<Model<any>>;
+      };
 
       fakeReq.getModel = (modelName: string) => router.getModel(fakeReq.orgId, modelName);
 
-      const User = await fakeReq.getModel('User');
+      const User = await fakeReq.getModel!('User');
       const user = await User.findOne({ email: 'alice@org1.test' }).lean();
       expect((user as Record<string, unknown>).name).toBe('Alice');
 
       fakeReq.orgId = 'org_6';
-      const User6 = await fakeReq.getModel('User');
+      const User6 = await fakeReq.getModel!('User');
       const user6 = await User6.findOne({ email: 'bob@org6.test' }).lean();
       expect((user6 as Record<string, unknown>).name).toBe('Bob');
     });

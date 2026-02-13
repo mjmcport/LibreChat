@@ -30,10 +30,11 @@ const promptGroupSchema = new Schema({
 
 /** Reproduces the refactored getRandomPromptGroups logic */
 async function getRandomPromptGroups(
-  PromptGroup: mongoose.Model<unknown>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  PromptGroup: mongoose.Model<any>,
   filter: { limit: number; skip: number },
 ) {
-  const categories = await PromptGroup.distinct('category', { category: { $ne: '' } });
+  const categories: string[] = await PromptGroup.distinct('category', { category: { $ne: '' } });
 
   for (let i = categories.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -64,7 +65,8 @@ async function getRandomPromptGroups(
 }
 
 describeIfFerretDB('Random prompts $sample replacement - FerretDB compatibility', () => {
-  let PromptGroup: mongoose.Model<unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let PromptGroup: mongoose.Model<any>;
   const authorId = new Types.ObjectId();
 
   beforeAll(async () => {
